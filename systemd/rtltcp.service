@@ -1,0 +1,24 @@
+# rtl_tcp network server -- runs on the SDR host (e.g. a Raspberry Pi at the
+# antenna). Serves raw I/Q over TCP; zero DSP, so even a Pi 3 handles it.
+#
+# Install on the SDR host as /etc/systemd/system/rtltcp.service, then:
+#   sudo systemctl enable --now rtltcp.service
+#
+# Tune the ExecStart flags to your setup:
+#   -f  centre frequency in Hz          (station-specific)
+#   -s  sample rate in Hz               (MUST match IN_RATE in the bridge)
+#   -g  tuner gain in dB                (station-specific; see README notes)
+#   -p  TCP port
+# Frequency/gain/ppm calibration is station-specific -- see the README.
+[Unit]
+Description=rtl_tcp RTL-SDR network server
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/rtl_tcp -a 0.0.0.0 -p 1234 -f 1296090000 -s 1536000 -g 40.2
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

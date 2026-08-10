@@ -1,0 +1,28 @@
+# Bridge service -- runs on the machine where Linrad runs.
+# Pulls rtl_tcp over the network and pushes it into the ALSA loopback.
+#
+# Install as /etc/systemd/system/rtltcp-bridge.service. Set your SDR host and
+# rates via the Environment= lines below (or edit rtl_tcp_bridge.sh directly),
+# then:
+#   sudo systemctl enable --now rtltcp-bridge.service
+#
+# Runs as a normal user so Linrad and this service share the same ALSA access;
+# that user must be in the 'audio' group (see README).
+[Unit]
+Description=Bridge rtl_tcp stream into an ALSA loopback for Linrad
+After=network.target sound.target
+
+[Service]
+Type=simple
+User=CHANGEME
+Environment=SDR_HOST=192.0.2.20
+Environment=SDR_PORT=1234
+Environment=IN_RATE=1536000
+Environment=OUT_RATE=96000
+Environment=LOOPBACK_DEV=hw:Loopback,0,0
+ExecStart=/home/CHANGEME/rtl_tcp_bridge.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
